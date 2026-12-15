@@ -10,6 +10,17 @@ Serve this folder over HTTP (ES modules and map tiles need a local web server), 
 python -m http.server 8000
 ```
 
+## Host on GitHub Pages
+
+This is a static site and does not need a build step. To publish it:
+
+1. Push the repository to GitHub.
+2. In the repository, open **Settings → Pages** and set the build and deployment source to **GitHub Actions**.
+3. Push to the `main` branch, or manually run the **Deploy to GitHub Pages** workflow from the **Actions** tab.
+4. Open the published URL shown in the workflow run or **Settings → Pages**.
+
+The workflow publishes the site files from the repository root. Search and map features still rely on the public OpenStreetMap services described below.
+
 ## Data sources
 
 - Map tiles, place listings, and location search use OpenStreetMap, Overpass API, and Nominatim.
