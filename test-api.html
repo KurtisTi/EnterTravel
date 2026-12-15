@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f3">
+    <title>Overpass API check</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Segoe UI", Arial, sans-serif;
+        color: #26332d;
+        background: #f5f7f3;
+      }
+
+      * { box-sizing: border-box; }
+
+      body { max-width: 760px; margin: 0 auto; padding: 32px 18px; }
+      h1 { margin: 0; color: #294838; font: 600 30px Georgia, serif; }
+      p { color: #68756b; line-height: 1.6; }
+      code, pre { font-family: Consolas, monospace; }
+      .endpoint { overflow-wrap: anywhere; color: #355b49; }
+      form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px 0 12px; }
+      label { display: grid; gap: 6px; color: #69766d; font-size: 13px; font-weight: 600; }
+      input { width: 100%; padding: 10px; border: 1px solid #d9e0d9; border-radius: 6px; background: white; color: #26332d; }
+      button { grid-column: 1 / -1; padding: 11px 16px; border: 0; border-radius: 6px; background: #355b49; color: white; cursor: pointer; font-weight: 700; }
+      button:disabled { cursor: wait; opacity: .65; }
+      .panel { margin-top: 20px; padding: 16px; border: 1px solid #dfe5dd; border-radius: 8px; background: white; }
+      .panel h2 { margin: 0 0 9px; font-size: 15px; }
+      #summary { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+      #summary[data-state="error"] { color: #a33e32; }
+      #summary[data-state="success"] { color: #2e6945; }
+      pre { max-height: 420px; overflow: auto; margin: 12px 0 0; padding: 12px; border-radius: 5px; background: #f3f5f2; font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .note { font-size: 12px; }
+
+      @media (max-width: 520px) {
+        body { padding: 24px 14px; }
+        form { grid-template-columns: 1fr 1fr; }
+        label:last-of-type { grid-column: 1 / -1; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Overpass API check</h1>
+      <p>This standalone page sends one small cafe query to the same public endpoint used by Wayfarer. It does not call the map or modify the app.</p>
+      <p class="endpoint"><strong>Endpoint:</strong> <code id="endpoint"></code></p>
+
+      <form id="test-form">
+        <label>Latitude
+          <input name="latitude" type="number" min="-90" max="90" step="any" value="35.6595" required>
+        </label>
+        <label>Longitude
+          <input name="longitude" type="number" min="-180" max="180" step="any" value="139.7005" required>
+        </label>
+        <label>Radius (km)
+          <input name="radius" type="number" min="0.1" max="10" step="0.1" value="1" required>
+        </label>
+        <button id="test-button" type="submit">Test endpoint</button>
+      </form>
+
+      <section class="panel" aria-live="polite">
+        <h2>Result</h2>
+        <p id="summary">Ready. Run the test to check the endpoint.</p>
+        <pre id="details" hidden></pre>
+      </section>
+      <p class="note">If the request fails, this page shows the browser-visible error. Browser security can hide the server’s detailed response when a network, proxy, or CORS failure prevents access.</p>
+    </main>
+
+    <script>
+      const endpoint = "https://overpass.nextgis.com/my-3RWvMCjPuQRqO2jA9BwDS26GCvjPb8xP/api/interpreter";
+      const form = document.querySelector("#test-form");
+      const button = document.querySelector("#test-button");
+      const summary = document.querySelector("#summary");
+      const details = document.querySelector("#details");
+
+      document.querySelector("#endpoint").textContent = endpoint;
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const latitude = Number(form.elements.latitude.value);
+        const longitude = Number(form.elements.longitude.value);
+        const radiusKm = Number(form.elements.radius.value);
+
+        if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+            !Number.isFinite(longitude) || longitude < -180 || longitude > 180 ||
+            !Number.isFinite(radiusKm) || radiusKm < 0.1 || radiusKm > 10) {
+          summary.dataset.state = "error";
+          summary.textContent = "Enter valid coordinates and a radius from 0.1 to 10 km.";
+          details.hidden = true;
+          return;
+        }
+
+        const query = `[out:json][timeout:15];nwr["amenity"~"^(restaurant|cafe)$"](around:${Math.round(radiusKm * 1000)},${latitude},${longitude});out center tags 10;`;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 20000);
+        const startedAt = performance.now();
+        button.disabled = true;
+        summary.dataset.state = "";
+        summary.textContent = "Request in progress…";
+        details.hidden = true;
+
+        try {
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+            body: new URLSearchParams({ data: query }),
+            signal: controller.signal,
+          });
+          const responseText = await response.text();
+          const elapsedMs = Math.round(performance.now() - startedAt);
+          let data = null;
+          let parseError = "";
+
+          try {
+            data = JSON.parse(responseText);
+          } catch (error) {
+            parseError = error.message;
+          }
+
+          const metadata = `HTTP ${response.status} ${response.statusText || ""}\nTime: ${elapsedMs} ms\nContent-Type: ${response.headers.get("content-type") || "not provided"}`;
+          const responseTextContent = responseText
+            .replace(/<\?xml[\s\S]*?\?>/gi, " ")
+            .replace(/<!DOCTYPE[\s\S]*?>/gi, " ")
+            .replace(/<[^>]*>/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+          const runtimeError = responseTextContent.match(/runtime error:[\s\S]*/i);
+          if (!response.ok) {
+            summary.dataset.state = "error";
+            summary.textContent = `${metadata}\nThe endpoint returned an HTTP error.`;
+          } else if (data && data.remark) {
+            summary.dataset.state = "error";
+            summary.textContent = `${metadata}\nOverpass reported an error: ${data.remark}`;
+          } else if (runtimeError) {
+            summary.dataset.state = "error";
+            summary.textContent = `${metadata}\nOverpass reported a runtime error: ${runtimeError[0].slice(0, 240)}`;
+          } else if (!data || !Array.isArray(data.elements)) {
+            summary.dataset.state = "error";
+            summary.textContent = `${metadata}\nThe response was not valid Overpass JSON${parseError ? ` (${parseError})` : ""}.`;
+          } else {
+            summary.dataset.state = "success";
+            summary.textContent = `${metadata}\nValid Overpass response: ${data.elements.length} result(s).`;
+          }
+
+          details.textContent = responseText || "(empty response)";
+          details.hidden = false;
+        } catch (error) {
+          const elapsedMs = Math.round(performance.now() - startedAt);
+          summary.dataset.state = "error";
+          summary.textContent = error.name === "AbortError"
+            ? `Timed out after ${elapsedMs} ms.`
+            : `Could not reach the endpoint after ${elapsedMs} ms. The browser may have blocked the request because of a network, proxy, or CORS error (${error.message}).`;
+          details.textContent = `Query:\n${query}`;
+          details.hidden = false;
+        } finally {
+          clearTimeout(timeout);
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -13,7 +13,7 @@ const CATEGORY_QUERIES = {
 };
 const OVERPASS_ENDPOINTS = [
   "https://overpass.private.coffee/api/interpreter",
-  
+  "https://overpass.nextgis.com/my-3RWvMCjPuQRqO2jA9BwDS26GCvjPb8xP/api/interpreter",
 ];
 const RETRYABLE_STATUSES = new Set([429, 502, 503, 504]);
 

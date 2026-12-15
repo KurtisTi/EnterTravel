@@ -10,6 +10,8 @@ Serve this folder over HTTP (ES modules and map tiles need a local web server), 
 python -m http.server 8000
 ```
 
+For a standalone check of the nearby-place API, open `/test-api.html` on the same local server.
+
 ## Host on GitHub Pages
 
 This is a static site and does not need a build step. To publish it:
