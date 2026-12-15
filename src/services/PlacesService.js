@@ -12,8 +12,8 @@ const CATEGORY_QUERIES = {
   ],
 };
 const OVERPASS_ENDPOINTS = [
-  "https://overpass-api.de/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.nchc.org.tw/api/interpreter",
 ];
 const RETRYABLE_STATUSES = new Set([429, 502, 503, 504]);
 
