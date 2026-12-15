@@ -34,6 +34,7 @@ export class PlacesService {
       signal?.addEventListener("abort", abortRequest, { once: true });
       const timeout = setTimeout(() => controller.abort(), 12000);
       let response;
+      let responseBody;
 
       try {
         response = await fetch(endpoint, {
@@ -42,6 +43,7 @@ export class PlacesService {
           body: new URLSearchParams({ data: query }),
           signal: controller.signal,
         });
+        responseBody = await response.text();
       } catch (error) {
         if (signal?.aborted) throw error;
         const reason = error.name === "AbortError" ? "request timed out" : "could not connect";
@@ -57,24 +59,37 @@ export class PlacesService {
           failures.push(`${new URL(endpoint).hostname}: HTTP ${response.status}`);
           continue;
         }
-        throw new Error(`Nearby-place search was rejected (HTTP ${response.status}). Please try a smaller radius.`);
+        const detail = this.responseDetail(responseBody);
+        throw new Error(`Nearby-place search was rejected (HTTP ${response.status}${detail ? `: ${detail}` : ""}).`);
       }
 
       let data;
       try {
-        data = await response.json();
+        data = JSON.parse(responseBody);
       } catch {
-        failures.push(`${new URL(endpoint).hostname}: invalid response`);
+        failures.push(`${new URL(endpoint).hostname}: ${this.responseDetail(responseBody) || "invalid response"}`);
         continue;
       }
-      if (!Array.isArray(data.elements)) {
-        failures.push(`${new URL(endpoint).hostname}: invalid response`);
+      if (data && data.remark) {
+        failures.push(`${new URL(endpoint).hostname}: ${this.responseDetail(data.remark)}`);
+        continue;
+      }
+      if (!data || !Array.isArray(data.elements)) {
+        failures.push(`${new URL(endpoint).hostname}: ${this.responseDetail(responseBody) || "invalid response"}`);
         continue;
       }
       return this.toPlaces(data.elements, lat, lon, radiusKm);
     }
 
     throw new Error(`Nearby-place servers are busy or unreachable (${failures.join("; ")}). Please try again in a moment.`);
+  }
+
+  responseDetail(value) {
+    return String(value)
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 180);
   }
 
   toPlaces(elements, lat, lon, radiusKm) {

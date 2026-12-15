@@ -23,11 +23,11 @@ The workflow publishes the site files from the repository root. Search and map f
 
 ## Data sources
 
-- Map tiles, place listings, and location search use OpenStreetMap, Overpass API, and Nominatim.
+- Map tiles and location search use OpenStreetMap and Nominatim. Nearby places use public Overpass instances as best-effort providers; availability varies.
 - Places link to Google Maps searches for current reviews. Google review scores are not copied into this site; displaying them directly requires a Google Maps Platform API key and a billing-enabled project.
 - OpenStreetMap community ratings are shown only when a place has an explicit `rating` tag. Most places do not have one.
 
-The public OpenStreetMap services have usage limits and depend on network availability. For a production deployment, use appropriately configured providers and comply with their usage policies.
+The public OpenStreetMap services have usage limits and depend on network availability. Wayfarer tries more than one Overpass instance, but cannot guarantee worldwide results while those public services are unavailable. For a production deployment, use an appropriately configured provider and comply with its usage policies.
 
 ## Project layout
 
