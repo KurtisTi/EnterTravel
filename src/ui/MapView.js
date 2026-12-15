@@ -1,5 +1,3 @@
-import { Place } from "../models/Place.js";
-
 export class MapView {
   constructor(containerId, onMapClick) {
     this.map = L.map(containerId, { zoomControl: false }).setView([35.6595, 139.7005], 14);
@@ -15,17 +13,16 @@ export class MapView {
     this.map.on("click", (event) => onMapClick(event.latlng.lat, event.latlng.lng));
   }
 
-  showArea({ lat, lon, radiusKm, zoom = 14 }) {
+  showArea({ lat, lon, radiusKm, zoom = this.map.getZoom() }) {
     this.map.setView([lat, lon], zoom, { animate: true });
     if (this.radiusCircle) this.map.removeLayer(this.radiusCircle);
     this.radiusCircle = L.circle([lat, lon], {
       radius: radiusKm * 1000,
-      color: "#73927b",
-      weight: 1,
-      opacity: 0.65,
-      fillColor: "#89a58c",
-      fillOpacity: 0.08,
-      dashArray: "5 6",
+      color: "#315f43",
+      weight: 2,
+      opacity: 0.95,
+      fillColor: "#70a47a",
+      fillOpacity: 0.2,
     }).addTo(this.map);
   }
 
@@ -40,9 +37,9 @@ export class MapView {
       const marker = L.marker([place.lat, place.lon], {
         icon: L.divIcon({
           className: "place-pin-wrap",
-          html: `<div class="place-pin"><span>${Place.categoryDetails(place.category).emoji}</span></div>`,
-          iconSize: [28, 28],
-          iconAnchor: [14, 25],
+          html: `<div class="place-pin place-pin--${place.category}" aria-hidden="true"></div>`,
+          iconSize: [22, 22],
+          iconAnchor: [11, 20],
         }),
       }).bindPopup(`<div class="popup-title">${this.escapeHtml(place.name)}</div><div class="popup-detail">${this.escapeHtml(place.detail)} · ${place.distance.toFixed(1)} km away</div>`);
       marker.addTo(this.placeLayer);

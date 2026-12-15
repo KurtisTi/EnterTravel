@@ -94,10 +94,10 @@ a { color: inherit; }
 .text-button { padding: 3px 0; border: 0; background: transparent; color: #9a8b7e; cursor: pointer; font-size: 10px; }
 .category-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
 .category-chip { min-height: 32px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e8e9e3; border-radius: 6px; background: #fff; color: #7d877f; cursor: pointer; font-size: 10px; transition: .18s ease; }
-.category-chip span { font-size: 12px; filter: grayscale(1); opacity: .7; }
+.category-chip .category-abbr { min-width: 22px; color: #9a806d; font-size: 8px; font-weight: 700; letter-spacing: .3px; }
 .category-chip:hover { border-color: #b6c5ba; }
 .category-chip.is-selected { border-color: #b8cabc; background: #f0f5f0; color: var(--green); font-weight: 600; }
-.category-chip.is-selected span { filter: none; opacity: 1; }
+.category-chip.is-selected .category-abbr { color: var(--green); }
 .radius-section { padding-top: 16px; }
 .radius-value { color: var(--green); font-size: 11px; font-weight: 700; }
 .radius-slider { width: 100%; height: 4px; margin: 17px 0 8px; display: block; appearance: none; border-radius: 99px; background: linear-gradient(to right, #799a83 0%, #799a83 16%, #e5e9e3 16%, #e5e9e3 100%); cursor: pointer; }
@@ -122,7 +122,7 @@ a { color: inherit; }
 .place-card:hover, .place-card:focus-within { border-color: #bccdc0; transform: translateY(-1px); }
 .place-select { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
 .place-card-top { display: flex; align-items: start; gap: 10px; }
-.place-emoji { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; border-radius: 8px; background: #f4f3ec; font-size: 16px; }
+.place-symbol { width: 34px; height: 32px; flex: 0 0 34px; display: grid; place-items: center; border-radius: 8px; background: #f0f4ef; color: var(--green); font-size: 8px; font-weight: 700; letter-spacing: .3px; }
 .place-info { min-width: 0; flex: 1; }
 .place-name { overflow: hidden; color: #35423a; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .place-category { margin-top: 3px; overflow: hidden; color: #919a93; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
@@ -151,9 +151,11 @@ a { color: inherit; }
 .map-attribution { position: absolute; right: 5px; bottom: 3px; z-index: 500; padding: 2px 4px; background: #ffffffc9; color: #68756b; font-size: 9px; }
 .map-attribution a { text-decoration: none; }
 .place-pin-wrap { background: transparent; border: 0; }
-.place-pin { width: 28px; height: 28px; display: grid; place-items: center; border: 2px solid #fff; border-radius: 50% 50% 50% 4px; background: #e88965; color: white; box-shadow: 0 2px 6px #273c3150; font: 12px var(--sans); transform: rotate(-45deg); }
-.place-pin span { transform: rotate(45deg); }
-.place-pin.is-active { width: 34px; height: 34px; background: var(--green); font-size: 15px; }
+.place-pin { width: 22px; height: 22px; position: relative; border: 2px solid #fff; border-radius: 50% 50% 50% 4px; background: #e88965; box-shadow: 0 2px 6px #273c3150; transform: rotate(-45deg); }
+.place-pin::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #fff; }
+.place-pin--shop { background: #728cba; }
+.place-pin--tourism { background: #bc8553; }
+.place-pin--leisure { background: #9276a8; }
 .leaflet-popup-content-wrapper { border-radius: 8px; }
 .leaflet-popup-content { margin: 11px 14px; font-family: var(--sans); }
 .popup-title { color: #35423a; font-size: 12px; font-weight: 700; }

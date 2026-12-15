@@ -56,7 +56,7 @@ export class PlaceListView {
     return `<article class="place-card">
       <button class="place-select" type="button" data-place-id="${this.escapeHtml(place.id)}" aria-label="Show ${this.escapeHtml(place.name)} on map">
         <span class="place-card-top">
-          <span class="place-emoji" aria-hidden="true">${details.emoji}</span>
+          <span class="place-symbol" aria-hidden="true">${details.symbol}</span>
           <span class="place-info">
             <span class="place-name">${this.escapeHtml(place.name)}</span>
             <span class="place-category">${this.escapeHtml(place.detail || details.label)}</span>

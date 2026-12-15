@@ -1,8 +1,8 @@
 const CATEGORY_DETAILS = {
-  restaurant: { label: "Eat & drink", emoji: "🍜" },
-  shop: { label: "Shop", emoji: "🛍️" },
-  tourism: { label: "Sight", emoji: "🏛️" },
-  leisure: { label: "Things to do", emoji: "🎡" },
+  restaurant: { label: "Eat & drink", symbol: "EAT" },
+  shop: { label: "Shop", symbol: "SHOP" },
+  tourism: { label: "Sight", symbol: "SEE" },
+  leisure: { label: "Things to do", symbol: "PLAY" },
 };
 
 export class Place {
@@ -22,7 +22,7 @@ export class Place {
   }
 
   static categoryDetails(category) {
-    return CATEGORY_DETAILS[category] || { label: "Place", emoji: "📍" };
+    return CATEGORY_DETAILS[category] || { label: "Place", symbol: "MAP" };
   }
 
   distanceFrom(latitude, longitude) {

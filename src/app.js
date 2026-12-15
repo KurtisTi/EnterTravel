@@ -12,6 +12,7 @@ class TravelMapApp {
     this.categories = new Set(["restaurant", "shop", "tourism", "leisure"]);
     this.sortBy = "nearby";
     this.requestId = 0;
+    this.searchController = null;
     this.map = new MapView("map", (lat, lon) => this.exploreMapPoint(lat, lon));
     this.list = new PlaceListView({
       list: document.querySelector("#place-list"),
@@ -126,19 +127,24 @@ class TravelMapApp {
 
   async searchNearby() {
     const requestId = ++this.requestId;
+    this.searchController?.abort();
+    const controller = new AbortController();
+    this.searchController = controller;
     this.map.showArea({ ...this.location, radiusKm: this.radiusKm });
+    this.map.showPlaces([]);
     this.list.showLoading();
     try {
       const places = await this.placesService.findNearby({
         ...this.location,
         radiusKm: this.radiusKm,
         categories: [...this.categories],
+        signal: controller.signal,
       });
       if (requestId !== this.requestId) return;
       this.map.showPlaces(places);
       this.list.render(places, this.sortBy);
     } catch (error) {
-      if (requestId === this.requestId) this.list.showError(error.message);
+      if (requestId === this.requestId && !controller.signal.aborted) this.list.showError(error.message);
     }
   }
 }

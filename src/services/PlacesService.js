@@ -11,45 +11,75 @@ const CATEGORY_QUERIES = {
     'nwr["amenity"~"^(cinema|theatre|arts_centre|nightclub)$"]',
   ],
 };
+const OVERPASS_ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
+const RETRYABLE_STATUSES = new Set([429, 502, 503, 504]);
 
 export class PlacesService {
-  constructor() {
-    this.endpoint = "https://overpass-api.de/api/interpreter";
-  }
-
-  async findNearby({ lat, lon, radiusKm, categories }) {
+  async findNearby({ lat, lon, radiusKm, categories, signal }) {
     if (!categories.length) return [];
 
     const radiusMeters = Math.round(radiusKm * 1000);
     const selectors = categories.flatMap((category) => CATEGORY_QUERIES[category] || []);
-    const query = `[out:json][timeout:25];(${selectors
+    const query = `[out:json][timeout:10];(${selectors
       .map((selector) => `${selector}(around:${radiusMeters},${lat},${lon});`)
       .join("")});out center tags;`;
+    const failures = [];
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30000);
-    let response;
-    try {
-      response = await fetch(this.endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-        body: new URLSearchParams({ data: query }),
-        signal: controller.signal,
-      });
-    } catch (error) {
-      if (error.name === "AbortError") throw new Error("Nearby places are taking too long to load. Please try again.");
-      throw new Error("Nearby places are temporarily unavailable. Please check your connection and try again.");
-    } finally {
-      clearTimeout(timeout);
+    for (const endpoint of OVERPASS_ENDPOINTS) {
+      const controller = new AbortController();
+      const abortRequest = () => controller.abort();
+      signal?.addEventListener("abort", abortRequest, { once: true });
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      let response;
+
+      try {
+        response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: new URLSearchParams({ data: query }),
+          signal: controller.signal,
+        });
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        const reason = error.name === "AbortError" ? "request timed out" : "could not connect";
+        failures.push(`${new URL(endpoint).hostname}: ${reason}`);
+        continue;
+      } finally {
+        clearTimeout(timeout);
+        signal?.removeEventListener("abort", abortRequest);
+      }
+
+      if (!response.ok) {
+        if (RETRYABLE_STATUSES.has(response.status)) {
+          failures.push(`${new URL(endpoint).hostname}: HTTP ${response.status}`);
+          continue;
+        }
+        throw new Error(`Nearby-place search was rejected (HTTP ${response.status}). Please try a smaller radius.`);
+      }
+
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        failures.push(`${new URL(endpoint).hostname}: invalid response`);
+        continue;
+      }
+      if (!Array.isArray(data.elements)) {
+        failures.push(`${new URL(endpoint).hostname}: invalid response`);
+        continue;
+      }
+      return this.toPlaces(data.elements, lat, lon, radiusKm);
     }
 
-    if (!response.ok) {
-      throw new Error("Nearby places are temporarily unavailable. Please try again in a moment.");
-    }
+    throw new Error(`Nearby-place servers are busy or unreachable (${failures.join("; ")}). Please try again in a moment.`);
+  }
 
-    const data = await response.json();
+  toPlaces(elements, lat, lon, radiusKm) {
     const seen = new Set();
-    return data.elements
+    return elements
       .map((element) => this.toPlace(element, lat, lon))
       .filter((place) => {
         if (!place || seen.has(place.id)) return false;
