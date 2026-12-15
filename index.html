@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f8f5">
+    <meta name="description" content="Find great places to eat, shop, and explore wherever your travels take you.">
+    <title>Wayfarer — find your somewhere</title>
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="preconnect" href="https://tile.openstreetmap.org">
+    <link rel="preconnect" href="https://nominatim.openstreetmap.org">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Wayfarer home">
+        <span class="brand-mark" aria-hidden="true">w</span>
+        <span>wayfarer<span class="brand-period">.</span></span>
+      </a>
+      <p class="topbar-note">A little closer to everywhere.</p>
+      <button class="mobile-panel-toggle" id="mobile-panel-toggle" type="button" aria-expanded="false" aria-controls="explore-panel">
+        <span aria-hidden="true">☷</span> Explore
+      </button>
+      <div class="topbar-location"><span class="live-dot"></span> YOUR POCKET-SIZED CITY GUIDE</div>
+    </header>
+
+    <main class="workspace">
+      <aside class="explore-panel" id="explore-panel" aria-label="Explore nearby places">
+        <div class="panel-intro">
+          <div class="eyebrow"><span class="eyebrow-line"></span> THE GOOD STUFF, NEARBY</div>
+          <h1>Find your<br><span>somewhere.</span></h1>
+          <p>Little local gems, big days out. Start anywhere.</p>
+        </div>
+
+        <form class="search-form" id="search-form">
+          <label for="location-search">YOUR NEXT STOP</label>
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="location-search" name="location" type="search" placeholder="Try “Kyoto, Japan”" autocomplete="off">
+            <button type="submit" aria-label="Search location">Go <span aria-hidden="true">↗</span></button>
+          </div>
+          <button class="location-button" id="use-location" type="button"><span aria-hidden="true">◎</span> Use my current location</button>
+        </form>
+
+        <section class="filter-section" aria-labelledby="category-heading">
+          <div class="section-heading">
+            <h2 id="category-heading">I’m in the mood for</h2>
+            <button class="text-button" id="clear-categories" type="button">Clear</button>
+          </div>
+          <div class="category-grid" id="category-filters">
+            <button class="category-chip is-selected" type="button" data-category="restaurant" aria-pressed="true"><span>🍜</span> Eat & drink</button>
+            <button class="category-chip is-selected" type="button" data-category="shop" aria-pressed="true"><span>🛍️</span> Shops</button>
+            <button class="category-chip is-selected" type="button" data-category="tourism" aria-pressed="true"><span>🏛️</span> Sights</button>
+            <button class="category-chip is-selected" type="button" data-category="leisure" aria-pressed="true"><span>🎡</span> Things to do</button>
+          </div>
+        </section>
+
+        <section class="radius-section" aria-labelledby="radius-heading">
+          <div class="section-heading">
+            <h2 id="radius-heading">How far should we wander?</h2>
+            <span class="radius-value"><span id="radius-output">2</span> km</span>
+          </div>
+          <input id="radius-slider" class="radius-slider" type="range" min="0.5" max="10" step="0.5" value="2" aria-label="Search radius in kilometers">
+          <div class="range-labels"><span>Just around the corner</span><span>Up for an adventure</span></div>
+        </section>
+
+        <section class="results-section" aria-labelledby="results-heading">
+          <div class="results-heading">
+            <div>
+              <div class="eyebrow results-eyebrow">YOUR LITTLE BLACK BOOK</div>
+              <h2 id="results-heading">Around you <span class="result-count" id="result-count">—</span></h2>
+            </div>
+            <label class="sr-only" for="sort-select">Sort places</label>
+            <select id="sort-select" class="sort-select">
+              <option value="nearby">Nearest</option>
+              <option value="name">Name A–Z</option>
+              <option value="rated">Top rated</option>
+            </select>
+          </div>
+          <div class="active-location" id="active-location"><span aria-hidden="true">⌖</span> Shibuya, Tokyo</div>
+          <div class="status-message" id="status-message" role="status" aria-live="polite">
+            <span class="status-spinner"></span> Finding lovely places nearby…
+          </div>
+          <div class="place-list" id="place-list"></div>
+          <p class="data-credit">Places from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>. Ratings and reviews via Google Maps links.</p>
+        </section>
+      </aside>
+
+      <section class="map-region" aria-label="Map and nearby places">
+        <div id="map" role="application" aria-label="Interactive map. Click anywhere to explore nearby places."></div>
+        <div class="map-search-hint"><span class="hint-pin">⌖</span><span><strong>Somewhere else?</strong><br>Tap the map to explore there</span></div>
+        <div class="map-legend"><span class="legend-dot"></span> YOUR EXPLORING RADIUS <span class="legend-separator">·</span> <span id="map-radius-label">2 KM</span></div>
+        <button class="map-locate" id="map-locate" type="button" aria-label="Use my current location" title="Use my current location">◎</button>
+        <div class="map-attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors</div>
+      </section>
+    </main>
+  </body>
+</html>
